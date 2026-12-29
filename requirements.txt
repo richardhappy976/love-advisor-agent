@@ -33,7 +33,7 @@ tqdm==4.66.5
 
 # OCR 视觉识别
 paddleocr==2.7.3
-opencv-python==4.8.1.78
+opencv-python==4.6.0.66
 Pillow==10.4.0
 
 # 测试
