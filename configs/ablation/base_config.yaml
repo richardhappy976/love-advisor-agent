@@ -1,0 +1,41 @@
+# 消融实验基础配置模板
+
+# 实验元信息
+experiment:
+  name: "base_experiment"
+  description: "基础配置"
+  version: "1.0"
+
+# 数据集配置
+dataset:
+  path: "data/evaluation/test_samples.jsonl"
+  sample_limit: null  # null = 全部样本
+
+# LLM 配置
+llm:
+  api_url: "http://localhost:8080"
+  timeout: 300
+
+# RAG 配置
+rag:
+  enabled: true
+  top_k: 5
+  rerank_top_k: 3
+  retrieval_strategy: "hybrid"  # bm25, vector, hybrid
+  use_rerank: true
+  alpha: 0.5  # RRF 融合权重
+
+# Agent 配置
+agents:
+  use_analysis: true
+  use_strategy: true
+
+# 提示词配置
+prompt:
+  version: "default"  # default, simplified, no_examples
+
+# 输出配置
+output:
+  save_predictions: true
+  save_metrics: true
+  save_logs: false

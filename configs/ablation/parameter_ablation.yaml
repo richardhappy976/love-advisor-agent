@@ -1,0 +1,54 @@
+# RAG 参数消融实验
+
+experiments:
+  - name: "topk_3"
+    description: "top_k = 3"
+    config:
+      rag:
+        top_k: 3
+        rerank_top_k: 2
+
+  - name: "topk_5"
+    description: "top_k = 5（基线）"
+    config:
+      rag:
+        top_k: 5
+        rerank_top_k: 3
+
+  - name: "topk_10"
+    description: "top_k = 10"
+    config:
+      rag:
+        top_k: 10
+        rerank_top_k: 5
+
+  - name: "topk_20"
+    description: "top_k = 20"
+    config:
+      rag:
+        top_k: 20
+        rerank_top_k: 5
+
+  - name: "alpha_03"
+    description: "RRF alpha = 0.3（偏向 BM25）"
+    config:
+      rag:
+        top_k: 5
+        rerank_top_k: 3
+        alpha: 0.3
+
+  - name: "alpha_05"
+    description: "RRF alpha = 0.5（均衡）"
+    config:
+      rag:
+        top_k: 5
+        rerank_top_k: 3
+        alpha: 0.5
+
+  - name: "alpha_07"
+    description: "RRF alpha = 0.7（偏向向量）"
+    config:
+      rag:
+        top_k: 5
+        rerank_top_k: 3
+        alpha: 0.7

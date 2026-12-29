@@ -1,0 +1,47 @@
+# 检索策略消融实验
+
+experiments:
+  - name: "no_rag"
+    description: "无 RAG（纯 LLM）"
+    config:
+      rag:
+        enabled: false
+
+  - name: "bm25_only"
+    description: "仅 BM25"
+    config:
+      rag:
+        enabled: true
+        retrieval_strategy: "bm25"
+        use_rerank: false
+        top_k: 5
+
+  - name: "vector_only"
+    description: "仅向量检索"
+    config:
+      rag:
+        enabled: true
+        retrieval_strategy: "vector"
+        use_rerank: false
+        top_k: 5
+
+  - name: "hybrid_no_rerank"
+    description: "混合检索（无 Rerank）"
+    config:
+      rag:
+        enabled: true
+        retrieval_strategy: "hybrid"
+        use_rerank: false
+        top_k: 5
+        alpha: 0.5
+
+  - name: "hybrid_with_rerank"
+    description: "完整流程（混合 + Rerank）"
+    config:
+      rag:
+        enabled: true
+        retrieval_strategy: "hybrid"
+        use_rerank: true
+        top_k: 5
+        rerank_top_k: 3
+        alpha: 0.5

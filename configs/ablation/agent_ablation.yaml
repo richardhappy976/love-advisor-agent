@@ -1,0 +1,16 @@
+# Agent 组件消融实验
+
+experiments:
+  - name: "analysis_only"
+    description: "仅 Analysis Agent"
+    config:
+      agents:
+        use_analysis: true
+        use_strategy: false
+
+  - name: "full_pipeline"
+    description: "完整流程（Analysis + Strategy）"
+    config:
+      agents:
+        use_analysis: true
+        use_strategy: true

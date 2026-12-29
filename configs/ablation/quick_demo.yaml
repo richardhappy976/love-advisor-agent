@@ -1,0 +1,21 @@
+# 快速演示消融实验
+# 用于验证框架功能，仅 2 个实验配置
+
+experiments:
+  - name: "config_a"
+    description: "配置 A（基线）"
+    config:
+      dataset:
+        sample_limit: 2  # 仅测试 2 条样本
+      rag:
+        enabled: true
+        top_k: 5
+
+  - name: "config_b"
+    description: "配置 B（对比）"
+    config:
+      dataset:
+        sample_limit: 2  # 仅测试 2 条样本
+      rag:
+        enabled: true
+        top_k: 10
