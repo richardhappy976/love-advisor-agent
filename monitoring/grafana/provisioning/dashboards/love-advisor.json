@@ -1,0 +1,32 @@
+{
+  "title": "恋爱军师 - 服务监控",
+  "uid": "love-advisor",
+  "refresh": "10s",
+  "panels": [
+    {
+      "title": "请求 QPS",
+      "type": "timeseries",
+      "targets": [{"expr": "rate(love_advisor_requests_total[1m])"}],
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+    },
+    {
+      "title": "请求 P95 延迟 (ms)",
+      "type": "timeseries",
+      "targets": [{"expr": "love_advisor_request_duration_ms_sum / love_advisor_request_duration_ms_count"}],
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+    },
+    {
+      "title": "LLM 调用次数 (按结果)",
+      "type": "timeseries",
+      "targets": [{"expr": "sum by (k1) (rate(love_advisor_llm_calls_total[1m]))"}],
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+    },
+    {
+      "title": "LLM 队列深度",
+      "type": "timeseries",
+      "targets": [{"expr": "love_advisor_llm_queue_depth_sum / love_advisor_llm_queue_depth_count"}],
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+    }
+  ],
+  "schemaVersion": 36
+}
