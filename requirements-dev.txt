@@ -1,0 +1,9 @@
+# 开发 / 压测依赖（生产环境不需要）
+# 安装：pip install -r requirements-dev.txt
+
+# 压测
+locust==2.31.8
+
+# 测试
+pytest==8.3.3
+pytest-asyncio==0.24.0

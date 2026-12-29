@@ -1,0 +1,41 @@
+# 核心依赖
+fastapi==0.115.0
+uvicorn==0.32.0
+pydantic==2.9.2
+python-multipart==0.0.12
+
+# Web UI
+gradio==4.44.0
+
+# 检索与向量
+chromadb==0.5.11
+sentence-transformers==3.2.1
+rank-bm25==0.2.2
+jieba==0.42.1
+
+# Faiss 内积索引（faiss-gpu 仅支持 Linux + CUDA，macOS 使用 CPU 版）
+faiss-cpu==1.8.0
+
+# LLM 客户端
+httpx==0.27.2
+aiohttp==3.10.10
+
+# 搜索
+duckduckgo-search==6.3.2
+
+# 多级缓存 L2（可选，Redis 服务未运行时自动降级为 内存 + 磁盘）
+redis==5.0.8
+
+# 工具
+python-dotenv==1.0.1
+pyyaml==6.0.2
+tqdm==4.66.5
+
+# OCR 视觉识别
+paddleocr==2.7.3
+opencv-python==4.8.1.78
+Pillow==10.4.0
+
+# 测试
+pytest==8.3.3
+pytest-asyncio==0.24.0

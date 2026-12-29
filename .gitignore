@@ -1,0 +1,81 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---------- 虚拟环境 ----------
+venv/
+env/
+.venv/
+.venv-*/
+
+# ---------- IDE / OS ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+._*
+
+# ---------- 环境变量与密钥 ----------
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ---------- 日志 ----------
+logs/
+*.log
+
+# ---------- 运行时数据（含用户隐私，绝不入库） ----------
+users/
+user_data/
+*.db
+data/cache/
+data/parsed/
+!data/parsed/
+!data/parsed/example_conversation.json
+data/chunks/
+data/vectorstore/
+chroma_db/
+models/
+test_outputs/
+
+# ---------- 评测/消融产出（可重跑生成） ----------
+data/ablation/
+data/ablation_demo/
+data/benchmark/
+data/evaluation/demo_report.json
+data/evaluation/auto_annotations.json
+data/evaluation/pseudo_annotated_100.json
+
+# ---------- 测试与覆盖率 ----------
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- 构建产物 ----------
+*.whl
+tmp/
+temp/
+
+# Private inputs and generated data
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite*
+data/raw/
+data/test_images/
+data/evaluation/

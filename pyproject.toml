@@ -1,0 +1,11 @@
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = ["data", ".git", "logs", "users"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]
+addopts = "-q"
+markers = [
+    "slow: 需要真实模型/权重，CI 默认跳过",
+]

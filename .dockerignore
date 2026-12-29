@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# 虚拟环境
+venv/
+env/
+.venv/
+.venv-*/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+._*
+
+# Git
+.git/
+.gitignore
+
+# 日志
+logs/
+*.log
+
+# 运行时数据与隐私数据（一律不进镜像）
+users/
+user_data/
+data/cache/
+data/parsed/
+data/chunks/
+data/vectorstore/
+data/ablation*/
+data/benchmark/
+data/evaluation/
+data/test_images/
+chroma_db/
+models/
+*.db
+*.db-wal
+*.db-shm
+test_outputs/
+
+# 测试
+tests/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 文档与脚本
+*.md
+docs/
+scripts/
+configs/ablation/
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# CI
+.github/

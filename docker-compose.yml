@@ -1,0 +1,138 @@
+# 恋爱军师 部署编排
+#
+# 使用：
+#   docker compose up -d                        # 只起应用
+#   docker compose --profile monitoring up -d   # 应用 + Prometheus + Grafana
+#   docker compose --profile ui up -d           # 额外起 Gradio UI
+#
+# 依赖：本地 Qwen3 LLM 服务需在宿主机运行（默认 http://localhost:8080），
+#      容器内通过 host.docker.internal 访问。
+
+services:
+  # ---------------------------------------------------------------
+  # 应用主服务：FastAPI（对外 API + /metrics + /health）
+  # ---------------------------------------------------------------
+  love-advisor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: love-advisor:latest
+    container_name: love-advisor
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      BONSAI_API_URL: ${BONSAI_API_URL_DOCKER:-http://host.docker.internal:8080}
+      BONSAI_API_KEY: ${BONSAI_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-mlx-community/Qwen3-1.7B-4bit}
+      LLM_ENABLE_THINKING: ${LLM_ENABLE_THINKING:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FILE: /app/logs/love-advisor.log
+      API_TOKEN: ${API_TOKEN:-}
+      LLM_MAX_CONCURRENCY: ${LLM_MAX_CONCURRENCY:-2}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-90}
+    volumes:
+      # 用户记忆（可写，务必持久化 + 定期备份）
+      - ./users:/app/users
+      # 向量库 / 索引（由 scripts/build_vectorstore.py 生成）
+      - ./data/vectorstore:/app/data/vectorstore:ro
+      # 知识库原始分块（部分脚本需要）
+      - ./data/chunks:/app/data/chunks:ro
+      # 磁盘缓存
+      - ./data/cache:/app/data/cache
+      # 模型权重缓存（首次启动会下载，之后复用）
+      - ./models:/app/models
+      # 日志
+      - ./logs:/app/logs
+      # 优化配置（热改配置后 restart 生效）
+      - ./configs/optimization_config.yaml:/app/configs/optimization_config.yaml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    networks:
+      - love-advisor-net
+
+  # ---------------------------------------------------------------
+  # Gradio UI（可选）：复用同一镜像，换启动命令
+  # ---------------------------------------------------------------
+  love-advisor-ui:
+    image: love-advisor:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: love-advisor-ui
+    command: ["python", "run_ui.py"]
+    ports:
+      - "127.0.0.1:7860:7860"
+    env_file:
+      - .env
+    environment:
+      UI_HOST: 0.0.0.0
+      BONSAI_API_URL: ${BONSAI_API_URL_DOCKER:-http://host.docker.internal:8080}
+      LLM_MODEL: ${LLM_MODEL:-mlx-community/Qwen3-1.7B-4bit}
+      LLM_ENABLE_THINKING: ${LLM_ENABLE_THINKING:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./users:/app/users
+      - ./data/vectorstore:/app/data/vectorstore:ro
+      - ./data/cache:/app/data/cache
+      - ./models:/app/models
+      - ./logs:/app/logs
+      - ./configs/optimization_config.yaml:/app/configs/optimization_config.yaml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    networks:
+      - love-advisor-net
+    profiles:
+      - ui
+
+  # ---------------------------------------------------------------
+  # Prometheus：抓取 /metrics
+  # ---------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: love-advisor-prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    restart: unless-stopped
+    networks:
+      - love-advisor-net
+    profiles:
+      - monitoring
+
+  # ---------------------------------------------------------------
+  # Grafana：仪表盘
+  # ---------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:latest
+    container_name: love-advisor-grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env before starting monitoring}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    restart: unless-stopped
+    networks:
+      - love-advisor-net
+    profiles:
+      - monitoring
+
+networks:
+  love-advisor-net:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:
