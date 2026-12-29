@@ -1,0 +1,73 @@
+# 恋爱军师 CI
+# 分层：unit/integration 无模型快速跑；docker build 验证镜像可构建；
+#       检索质量为 slow 手动触发（依赖向量库与模型权重，按需跑）。
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: 安装轻量 CI 依赖
+        run: pip install -r requirements-ci.txt
+
+      - name: 语法检查
+        run: python -m compileall -q src
+
+      - name: 单元 + 集成测试
+        run: pytest tests/unit tests/integration -q
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 构建镜像（验证 Dockerfile 与新布局一致）
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+
+  retrieval-regression:
+    # 需下载 embedding/reranker 模型并加载向量库，只在手动触发时跑
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: 检查私有评估基线
+        id: baseline
+        run: |
+          if [ ! -f data/evaluation/retrieval_quality.json ]; then
+            echo "未提供私有评估基线，跳过检索回归。"
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 安装完整依赖
+        if: steps.baseline.outputs.available == 'true'
+        run: pip install -r requirements.txt
+      - name: 重建向量库并评估
+        if: steps.baseline.outputs.available == 'true'
+        run: |
+          python scripts/build_vectorstore.py
+          python scripts/evaluate_system.py
