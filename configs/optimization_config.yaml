@@ -1,0 +1,46 @@
+# 推理加速配置（由 src/utils/opt_config.py 读取，缺省项使用代码内默认值）
+# 服务端 KV Cache / prefill 参数见 bonsai-mlx-api：PROMPT_CACHE_SLOTS、PREFILL_STEP_SIZE 环境变量
+
+llm:
+  # 连接池（本地单机推理服务，少量 keep-alive 长连接即可）
+  max_connections: 10
+  max_keepalive_connections: 5
+  keepalive_expiry: 30.0
+  # 相同 prompt + 参数的响应缓存
+  cache_enabled: true
+  cache_ttl: 3600
+
+retrieval:
+  # 稠密检索用 Faiss 精确内积索引（向量从 Chroma 读取，无需重新编码）；不可用时回退 Chroma
+  use_faiss: true
+  # 每次检索使用的查询改写变体数（批量编码 + 批量 rerank）
+  max_query_variants: 3
+  # 送入 cross-encoder 精排的 RRF 候选数
+  rerank_candidates: 20
+  # 根据 RRF 结果决定是否跳过 rerank：两路召回的 top_k 集合完全一致时，
+  # RRF 融合排序已稳定（交集文档分数必然高于单路文档），跳过 cross-encoder
+  smart_rerank: true
+  # 检索结果缓存
+  cache_ttl: 3600
+
+agent:
+  # 知识检索与情境分析并行（检索查询改为基于用户描述 + 对话内容构造，不再等待分析结果）
+  parallel_research: true
+  # 并行模式下拼入检索查询的最近对方消息条数
+  query_recent_messages: 3
+  # 网络搜索（会把检索查询发送到 DuckDuckGo；关闭可保证零外部请求）
+  web_search_enabled: false
+  # 后台预热 OCR 模型（会额外占用内存，仅截图识别需要）
+  warmup_ocr: false
+
+ocr:
+  # 微信截图无旋转文字，关闭方向分类器可省去一次模型前向
+  use_angle_cls: false
+  cache_ttl: 86400
+
+cache:
+  l1_max_size: 256
+  redis_enabled: true
+  redis_url: "redis://localhost:6379/0"
+  disk_dir: "data/cache"
+  key_prefix: "love_advisor"
