@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "document_id": "example-communication-guide",
+    "title": "Example communication guide",
+    "source_file": "example_conversation.json",
+    "lesson_id": "example-1",
+    "lesson_topic": "Healthy communication"
+  },
+  "blocks": [
+    {
+      "block_type": "title",
+      "content": "Example communication guide",
+      "section_path": ["Example communication guide"],
+      "page_num": 1
+    },
+    {
+      "block_type": "text",
+      "content": "When a conversation becomes less frequent, start by describing observable facts instead of guessing the other person's intention. Ask an open question, respect the answer, and avoid repeated messages that create pressure. A useful response keeps the other person comfortable and leaves room for a clear next step.",
+      "section_path": ["Example communication guide"],
+      "page_num": 1
+    },
+    {
+      "block_type": "text",
+      "content": "This synthetic document is included only to verify the public repository workflow. Replace it with knowledge material that you are authorized to use before building a production index.",
+      "section_path": ["Example communication guide"],
+      "page_num": 1
+    }
+  ]
+}
