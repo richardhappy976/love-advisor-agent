@@ -1,0 +1,11 @@
+# Prometheus 监控配置
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # 恋爱军师应用指标（FastAPI 容器内 8000 端口暴露 /metrics）
+  - job_name: 'love-advisor'
+    static_configs:
+      - targets: ['love-advisor:8000']
+    metrics_path: '/metrics'
