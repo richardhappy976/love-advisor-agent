@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恋爱军师 - AI 智能恋爱咨询</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ec4899;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .message-bubble {
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-50 to-purple-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-purple-600 mb-2">
+                💝 恋爱军师
+            </h1>
+            <p class="text-gray-600">AI 智能恋爱咨询系统 - 基于 Bonsai-27B + RAG</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Panel: Input -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">📝 输入聊天记录</h2>
+
+                    <!-- Username -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">用户名</label>
+                        <input type="text" id="username" value="guest_user"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Conversation -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">对话记录</label>
+                        <div id="conversation-container" class="space-y-3 mb-3 max-h-64 overflow-y-auto bg-gray-50 p-4 rounded-lg">
+                            <!-- Messages will be added here -->
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="sender-select" class="px-3 py-2 border border-gray-300 rounded-lg">
+                                <option value="对方">对方</option>
+                                <option value="本人">本人</option>
+                            </select>
+                            <input type="text" id="message-input" placeholder="输入消息内容..."
+                                   class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500">
+                            <button onclick="addMessage()"
+                                    class="px-4 py-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600 transition">
+                                添加
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">补充说明（可选）</label>
+                        <textarea id="description" rows="3"
+                                  placeholder="例如：认识两周，最近她回复变慢了..."
+                                  class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button onclick="submitConsultation()"
+                            class="w-full py-3 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-lg font-semibold hover:from-pink-600 hover:to-purple-600 transition shadow-lg">
+                        🚀 开始分析
+                    </button>
+                </div>
+
+                <!-- Loading -->
+                <div id="loading" class="hidden mt-6 bg-white rounded-lg shadow-lg p-8 text-center">
+                    <div class="loading mx-auto mb-4"></div>
+                    <p class="text-gray-600">AI 正在分析中，请稍候...</p>
+                    <p class="text-sm text-gray-400 mt-2">预计需要 15-30 秒</p>
+                </div>
+            </div>
+
+            <!-- Right Panel: Quick Examples -->
+            <div class="space-y-6">
+                <!-- Quick Start -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">🎯 快速示例</h3>
+                    <button onclick="loadExample()"
+                            class="w-full py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition text-sm">
+                        加载示例对话
+                    </button>
+                </div>
+
+                <!-- Tips -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">💡 使用提示</h3>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-start">
+                            <span class="text-pink-500 mr-2">•</span>
+                            <span>添加至少 2 条对话记录</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-pink-500 mr-2">•</span>
+                            <span>补充说明可以帮助 AI 更好理解情境</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-pink-500 mr-2">•</span>
+                            <span>系统会自动计算回复延迟</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-pink-500 mr-2">•</span>
+                            <span>生成 3 种策略供你选择</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Stats -->
+                <div class="bg-gradient-to-br from-pink-500 to-purple-500 rounded-lg shadow-lg p-6 text-white">
+                    <h3 class="text-lg font-semibold mb-3">📊 系统能力</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>知识库</span>
+                            <span class="font-semibold">312 条</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>检索模型</span>
+                            <span class="font-semibold">BGE-M3</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>LLM</span>
+                            <span class="font-semibold">Bonsai-27B</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>响应时间</span>
+                            <span class="font-semibold">15-30s</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden mt-8">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">📊 分析结果</h2>
+
+                <!-- Analysis -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="p-4 bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg">
+                        <h3 class="font-semibold text-gray-700 mb-2">🎯 窗口状态</h3>
+                        <p id="window-status" class="text-2xl font-bold text-pink-600"></p>
+                        <p id="window-confidence" class="text-sm text-gray-600 mt-1"></p>
+                    </div>
+                    <div class="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg">
+                        <h3 class="font-semibold text-gray-700 mb-2">💕 关系阶段</h3>
+                        <p id="relationship-stage" class="text-2xl font-bold text-purple-600"></p>
+                    </div>
+                </div>
+
+                <!-- Key Insights -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-gray-800 mb-3">🔍 关键洞察</h3>
+                    <ul id="key-insights" class="space-y-2"></ul>
+                </div>
+
+                <!-- Strategies -->
+                <div>
+                    <h3 class="font-semibold text-gray-800 mb-3">💡 策略建议</h3>
+                    <p id="recommended" class="text-sm text-gray-600 mb-4"></p>
+                    <div id="strategies-container" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let messages = [];
+        let lastMessageTime = null;
+
+        function addMessage() {
+            const sender = document.getElementById('sender-select').value;
+            const content = document.getElementById('message-input').value.trim();
+
+            if (!content) {
+                alert('请输入消息内容');
+                return;
+            }
+
+            const now = new Date();
+            let replyDelay = null;
+
+            if (lastMessageTime) {
+                replyDelay = Math.floor((now - lastMessageTime) / 1000);
+            }
+
+            const message = {
+                sender: sender,
+                time: now.toISOString(),
+                content: content,
+                message_type: 'text',
+                reply_delay_seconds: replyDelay
+            };
+
+            messages.push(message);
+            lastMessageTime = now;
+
+            renderMessages();
+            document.getElementById('message-input').value = '';
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('conversation-container');
+            container.innerHTML = '';
+
+            messages.forEach((msg, index) => {
+                const isMe = msg.sender === '本人';
+                const div = document.createElement('div');
+                div.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+
+                let delayInfo = '';
+                if (msg.reply_delay_seconds) {
+                    const minutes = Math.floor(msg.reply_delay_seconds / 60);
+                    const hours = Math.floor(minutes / 60);
+                    if (hours > 0) {
+                        delayInfo = `<span class="text-xs text-gray-400">(${hours}小时后)</span>`;
+                    } else if (minutes > 0) {
+                        delayInfo = `<span class="text-xs text-gray-400">(${minutes}分钟后)</span>`;
+                    }
+                }
+
+                div.innerHTML = `
+                    <div class="message-bubble ${isMe ? 'bg-pink-500 text-white' : 'bg-gray-200 text-gray-800'} px-4 py-2 rounded-lg">
+                        <div class="text-xs opacity-70 mb-1">${msg.sender} ${delayInfo}</div>
+                        <div>${msg.content}</div>
+                    </div>
+                    <button onclick="removeMessage(${index})" class="ml-2 text-red-500 hover:text-red-700">×</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function removeMessage(index) {
+            messages.splice(index, 1);
+            renderMessages();
+        }
+
+        function loadExample() {
+            messages = [
+                {
+                    sender: '对方',
+                    time: new Date(Date.now() - 3600000 * 3).toISOString(),
+                    content: '在吗',
+                    message_type: 'text'
+                },
+                {
+                    sender: '本人',
+                    time: new Date(Date.now() - 600000).toISOString(),
+                    content: '在的',
+                    message_type: 'text',
+                    reply_delay_seconds: 10800
+                },
+                {
+                    sender: '对方',
+                    time: new Date(Date.now() - 540000).toISOString(),
+                    content: '哦',
+                    message_type: 'text',
+                    reply_delay_seconds: 60
+                }
+            ];
+            lastMessageTime = new Date(messages[messages.length - 1].time);
+
+            document.getElementById('description').value = '认识两周，最近她回复变慢了';
+            renderMessages();
+        }
+
+        async function submitConsultation() {
+            if (messages.length < 2) {
+                alert('请至少添加 2 条对话记录');
+                return;
+            }
+
+            const username = document.getElementById('username').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/v1/consult', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        conversation: messages,
+                        user_description: description || null
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('请求失败');
+                }
+
+                const result = await response.json();
+                displayResults(result);
+            } catch (error) {
+                alert('分析失败: ' + error.message + '\n\n请确保 API 服务正在运行 (http://127.0.0.1:8000)');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        function displayResults(result) {
+            // Window Status
+            document.getElementById('window-status').textContent = result.window_status.type;
+            document.getElementById('window-confidence').textContent =
+                `置信度: ${(result.window_status.confidence * 100).toFixed(0)}%`;
+
+            // Relationship Stage
+            document.getElementById('relationship-stage').textContent = result.relationship_stage;
+
+            // Key Insights
+            const insightsList = document.getElementById('key-insights');
+            insightsList.innerHTML = '';
+            result.key_insights.forEach(insight => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start text-gray-700';
+                li.innerHTML = `<span class="text-pink-500 mr-2">•</span><span>${insight}</span>`;
+                insightsList.appendChild(li);
+            });
+
+            // Recommended
+            document.getElementById('recommended').innerHTML =
+                `<span class="font-semibold">推荐策略：</span>${result.recommended_strategy}`;
+
+            // Strategies
+            const strategiesContainer = document.getElementById('strategies-container');
+            strategiesContainer.innerHTML = '';
+
+            result.strategies.forEach((strategy, index) => {
+                const div = document.createElement('div');
+                const riskColor = {
+                    '低': 'green',
+                    '中': 'yellow',
+                    '高': 'red'
+                }[strategy.risk_level] || 'gray';
+
+                div.className = 'border-2 border-gray-200 rounded-lg p-4 hover:border-pink-300 transition';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <h4 class="text-lg font-semibold text-gray-800">${strategy.version_name}</h4>
+                        <span class="px-3 py-1 bg-${riskColor}-100 text-${riskColor}-700 rounded-full text-sm">
+                            风险: ${strategy.risk_level}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-gray-700"><strong>核心策略：</strong>${strategy.core_strategy}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="text-sm font-semibold text-gray-700 mb-2">具体行动：</p>
+                        <ol class="list-decimal list-inside space-y-1 text-sm text-gray-600">
+                            ${strategy.specific_actions.map(action => `<li>${action}</li>`).join('')}
+                        </ol>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="bg-gray-50 p-2 rounded">
+                            <span class="text-gray-600">时间线：</span>
+                            <span class="font-semibold">${strategy.timeline || '未指定'}</span>
+                        </div>
+                        <div class="bg-gray-50 p-2 rounded">
+                            <span class="text-gray-600">置信度：</span>
+                            <span class="font-semibold">${(strategy.confidence * 100).toFixed(0)}%</span>
+                        </div>
+                    </div>
+                    <div class="mt-3 p-3 bg-blue-50 rounded text-sm">
+                        <strong class="text-blue-700">预期结果：</strong>
+                        <span class="text-gray-700">${strategy.expected_outcome}</span>
+                    </div>
+                `;
+                strategiesContainer.appendChild(div);
+            });
+
+            // Show results
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
