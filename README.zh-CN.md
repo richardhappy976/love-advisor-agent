@@ -64,7 +64,7 @@
 ## 快速开始
 
 ```bash
-git clone <你的仓库地址>
+git clone https://github.com/richardhappy976/love-advisor-agent.git
 cd love-advisor-agent
 python3 -m venv .venv
 source .venv/bin/activate
@@ -121,7 +121,7 @@ API 默认监听 `http://127.0.0.1:8000`，健康检查接口为 `/health/live` 
 
 ```bash
 python scripts/demo_evaluation.py
-./scripts/run_evaluation.sh
+bash scripts/run_evaluation.sh
 python scripts/run_ablation.py
 ```
 
@@ -158,7 +158,7 @@ tests/        单元、集成和回归测试
 configs/      运行时与实验配置
 docs/         技术设计和性能说明
 web/          Web 资源
-data/         本地数据挂载目录，发布版为空
+data/         合成示例和本地数据目录
 users/        本地用户数据目录，发布版为空
 monitoring/   Prometheus 和 Grafana 配置
 ```

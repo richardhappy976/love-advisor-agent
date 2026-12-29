@@ -63,7 +63,7 @@ A privacy-first, locally deployable relationship-advice assistant built with a m
 ## Quick start
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/richardhappy976/love-advisor-agent.git
 cd love-advisor-agent
 python3 -m venv .venv
 source .venv/bin/activate
@@ -120,7 +120,7 @@ The repository includes scripts for retrieval evaluation, generation evaluation,
 
 ```bash
 python scripts/demo_evaluation.py
-./scripts/run_evaluation.sh
+bash scripts/run_evaluation.sh
 python scripts/run_ablation.py
 ```
 
@@ -157,7 +157,7 @@ tests/        Unit, integration, and regression tests
 configs/      Runtime and experiment configuration
 docs/         Technical design and performance notes
 web/          Web assets
-data/         Local-only data mount points, empty in this release copy
+data/         Synthetic example and directories for local data
 users/        Local-only user data mount point, empty in this release copy
 monitoring/   Prometheus and Grafana configuration
 ```
